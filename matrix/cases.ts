@@ -60,6 +60,14 @@ export const cases: Case[] = [
     change: [[['put', ['new'], i(1)]]],
   },
   {
+    id: 'unsigned-update',
+    group: 'Values',
+    title: 'Updating an unsigned integer',
+    about: 'The change replaces an unsigned integer. It has to stay unsigned, or the program that wrote it can’t read it any more.',
+    create: write(sorted({ zero: u(0), age: u(42) })),
+    change: [[['put', ['age'], u(43)]]],
+  },
+  {
     id: 'signed-64',
     group: 'Values',
     title: 'Signed 64-bit integers',

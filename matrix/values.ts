@@ -146,6 +146,11 @@ export function difference(expected: Value, actual: Value, where = 'the document
       const should = digest(expected)
       const same = actual[0] === 'n' && actual !== 'nil' ? 'n' + should.slice(1) : should
       if (same === actual) return null
+      // The same number, so say what else is different about it.
+      if (/^[ui]/.test(should) && /^[ui]/.test(actual) && should.slice(1) === actual.slice(1)) {
+        const kind = (value: string) => (value[0] === 'u' ? 'an unsigned ' : 'a signed ') + value.slice(1)
+        return wrong(kind(actual), kind(should))
+      }
       return wrong(describe(actual), describe(should))
     }
     return wrong(describe(actual), describe(expected))

@@ -44,7 +44,7 @@ test('a difference is found and put into words', () => {
   // Clojure reads both kinds of integer as the same type, and C++ both kinds of map.
   assert.equal(said(counted({ a: u(1) }), 'm{61=n1}'), null)
   assert.match(said(map({ a: i(1) }), 'c{61=i1}')!, /should be a hash map, but reads as a counted/)
-  assert.match(said(u(1), 'i1')!, /./)
+  assert.match(said(u(1), 'i1')!, /should be an unsigned 1, but reads as a signed 1/)
   assert.match(said(map({ a: i(1), b: i(2) }), '{61=i1}')!, /key “b” is missing/)
   assert.match(said(map({ a: i(1) }), '{61=i1,62=i1}')!, /key “b” should not be there/)
   assert.match(said(map({ a: i(1) }), '{61=i1,61=i1}')!, /there twice/)
