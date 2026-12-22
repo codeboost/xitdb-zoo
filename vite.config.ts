@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import { agentsMarkdown } from './home/agents-markdown.ts'
 
@@ -28,13 +29,35 @@ function agents(): Plugin {
   }
 }
 
+// The latest compatibility report. On a server, the matrix can add to the copy in dist/.
+function compatibilityReport(): Plugin {
+  const read = () => readFileSync(here('./matrix/report.db'))
+  return {
+    name: 'compatibility-report',
+    configureServer(server) {
+      server.middlewares.use('/compatibility.db', (_request, response) => {
+        response.setHeader('Content-Type', 'application/octet-stream')
+        response.end(read())
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'compatibility.db', source: read() })
+    },
+  }
+}
+
 export default defineConfig({
   publicDir: 'university/public',
-  plugins: [agents()],
+  plugins: [agents(), compatibilityReport()],
   resolve: { alias: { fs: stubs, crypto: stubs } },
   build: {
     rollupOptions: {
-      input: ['./index.html', './agents/index.html', './university/index.html'].map(here),
+      input: [
+        './index.html',
+        './compatibility/index.html',
+        './agents/index.html',
+        './university/index.html',
+      ].map(here),
     },
   },
 })

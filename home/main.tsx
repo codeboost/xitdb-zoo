@@ -12,6 +12,7 @@ import { GraduationCap } from 'lucide-react'
 import { animals } from './animals.ts'
 import { languages, limits } from './content.ts'
 import { FileMap } from './file-map.tsx'
+import { Footer } from './footer.tsx'
 import { Header } from './header.tsx'
 import { Hero } from './hero.tsx'
 import { Languages } from './languages.tsx'
@@ -114,24 +115,7 @@ function App() {
           </a>
         </section>
       </main>
-      <footer>
-        <div className="shell">
-          <p>
-            xitdb was made for the <a href="https://github.com/xit-vcs/xit">xit</a> version control
-            system.
-          </p>
-          <ul>
-            {languages.map(({ name, repo }) => (
-              <li key={name}>
-                <a href={repo}>{name}</a>
-              </li>
-            ))}
-            <li>
-              <a href="/agents/">AI agent</a>
-            </li>
-          </ul>
-        </div>
-      </footer>
+      <Footer />
     </>
   )
 }

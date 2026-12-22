@@ -833,3 +833,339 @@ footer a:hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* The compatibility matrix. Its tiles are 10 units wide, whatever their size on screen. */
+.home.compatibility > * + * {
+  margin-top: clamp(80px, 10vw, 150px);
+}
+.home.compatibility > .compatibility-words + * {
+  margin-top: clamp(30px, 4vw, 56px);
+}
+.compatibility-words {
+  padding-top: clamp(36px, 5vw, 72px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px clamp(32px, 5.4vw, 84px);
+  align-items: end;
+}
+.compatibility-words h1 {
+  font-size: clamp(44px, 5.8vw, 88px);
+  line-height: 0.98;
+  margin: 0;
+  text-wrap: balance;
+}
+.compatibility-words p {
+  margin: 0;
+}
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(32px, 5.4vw, 84px);
+  align-items: start;
+  scroll-margin-top: 20px;
+}
+.home .showing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  min-height: 30px;
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.showing button,
+.known-limits button {
+  font-weight: 550;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.showing button:hover,
+.known-limits button:hover {
+  color: var(--fire);
+}
+.zoo-matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 6px;
+  margin: 0 -6px;
+}
+.zoo-matrix th,
+.zoo-matrix thead td {
+  padding: 0;
+  font: 450 clamp(16px, 1.5vw, 21px)/1.2 Literata, Georgia, serif;
+  letter-spacing: -0.04em;
+  text-align: center;
+}
+.zoo-matrix th.on {
+  color: var(--fire);
+}
+.zoo-matrix .sculpture {
+  display: block;
+  width: 100%;
+  height: clamp(58px, 8vw, 116px);
+  pointer-events: none;
+}
+.zoo-matrix thead th {
+  padding-bottom: 8px;
+}
+.zoo-matrix thead td {
+  position: relative;
+  font: 500 14px/1.3 Instrument, sans-serif;
+  letter-spacing: 0;
+  color: var(--sub);
+}
+.axis-across,
+.axis-down {
+  position: absolute;
+  bottom: 40px;
+  right: 6px;
+}
+.axis-down {
+  bottom: 10px;
+  right: auto;
+  left: 0;
+}
+.zoo-matrix tbody td {
+  padding: 0;
+}
+.zoo-matrix tbody button {
+  display: block;
+  width: 100%;
+  padding: 9%;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.zoo-matrix tbody button:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.zoo-matrix tbody [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.zoo-matrix tbody svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.zoo-matrix svg > g {
+  transition:
+    transform 0.35s cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 0.2s;
+}
+.zoo-matrix .gone,
+.hinting svg > g:not(.lit) {
+  opacity: 0.12;
+}
+.zoo-matrix .gone {
+  opacity: 0;
+}
+.zoo-matrix .ok,
+.mark .ok {
+  fill: var(--map-shared);
+}
+.zoo-matrix .no,
+.mark .no {
+  fill: var(--map-fresh);
+}
+.zoo-matrix .na,
+.mark .na {
+  fill: var(--map-later);
+  stroke: var(--bar);
+  stroke-width: 0.6;
+}
+.mark {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.tile-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+  color: var(--text);
+}
+.tile-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.home .pair h2 {
+  font-size: clamp(30px, 2.9vw, 42px);
+  margin-bottom: 10px;
+}
+.home .pair > p {
+  font-size: 16px;
+  margin: 0;
+}
+.home .kinds h3 {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  margin: 22px 0 6px;
+}
+.kinds ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 18px;
+}
+.kinds li {
+  break-inside: avoid;
+}
+.kinds li:has([aria-pressed='true']) {
+  column-span: all;
+}
+.kinds button {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 0;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.kinds button:hover {
+  color: var(--fire);
+}
+.kinds [aria-pressed='true'] {
+  font-weight: 650;
+}
+.home .kinds p {
+  margin: 0 0 8px 27px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.known-limits dl,
+.tested {
+  margin: 44px 0 0;
+}
+.known-limits dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  gap: 10px clamp(32px, 5.4vw, 84px);
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.known-limits dt {
+  font: 450 24px/1.25 Literata, Georgia, serif;
+  letter-spacing: -0.035em;
+}
+.known-limits dt span {
+  display: block;
+  margin-top: 6px;
+  font: 400 15px/1.5 Instrument, sans-serif;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.known-limits dd {
+  margin: 0;
+}
+.home .known-limits dd p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.known-limits dd button {
+  text-align: left;
+}
+.last-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5.4vw, 84px);
+}
+.last-run .secondary {
+  margin-top: 26px;
+}
+.runs .timeline {
+  margin: 20px 0 14px;
+}
+.runs p {
+  font-size: 14.5px;
+}
+.tested {
+  margin-top: 22px;
+  font-size: 15.5px;
+}
+.tested > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.tested dt {
+  font-weight: 600;
+}
+.tested dd {
+  margin: 0;
+  text-align: right;
+  color: var(--text);
+}
+.method ol {
+  max-width: 760px;
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.method li + li {
+  margin-top: 12px;
+}
+@media (max-width: 900px) {
+  .compatibility-words,
+  .results,
+  .last-run,
+  .known-limits dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 635px) {
+  .zoo-matrix {
+    border-spacing: 3px;
+    margin: 0 -3px;
+  }
+  .zoo-matrix th {
+    font: 550 11px/1.3 Instrument, sans-serif;
+    letter-spacing: -0.02em;
+  }
+  .zoo-matrix thead td {
+    font-size: 11px;
+  }
+  .axis-across {
+    bottom: 26px;
+    right: 2px;
+  }
+  .axis-down {
+    bottom: 4px;
+  }
+  .zoo-matrix tbody button {
+    border-radius: 5px;
+  }
+  .kinds button {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoo-matrix svg > g {
+    transition: none;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

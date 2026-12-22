@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Bot, GraduationCap, Moon, Network, Sun } from 'lucide-react'
+import { Bot, GraduationCap, Grid3x3, Moon, Network, Sun } from 'lucide-react'
 
-export function Header({ page }: { page?: 'agents' }) {
+export function Header({ page }: { page?: 'compatibility' | 'agents' }) {
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('theme') === 'dark'
@@ -30,6 +30,14 @@ export function Header({ page }: { page?: 'agents' }) {
           </a>
           <a className="tool" href="/university/#visualizer" aria-label="Tree visualizer">
             <Network /> <span>Tree visualizer</span>
+          </a>
+          <a
+            className="tool"
+            href="/compatibility/"
+            aria-label="Compatibility"
+            aria-current={page === 'compatibility' ? 'page' : undefined}
+          >
+            <Grid3x3 /> <span>Compatibility</span>
           </a>
           <a
             className="tool"

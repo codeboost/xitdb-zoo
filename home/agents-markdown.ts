@@ -1,8 +1,11 @@
 // The page for AI agents, written from the same facts and the same compiled examples as
 // the pages for people. Runs in Node, during a build or in the dev server.
 import { readFileSync } from 'node:fs'
+import { ReadArrayList } from 'xitdb'
+import { headline, problems, readReport } from '../matrix/report.ts'
 import { documentListing } from '../university/src/examples/document-listing.ts'
 import { languages, limits, type Language } from './content.ts'
+import { openBytes } from './live-file.ts'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const extension = ({ open }: Language) => open.split('.').pop()!
@@ -57,6 +60,28 @@ A complete program. It reads a file whose versions each hold a map with a "chang
 ${fence(ext, program)}`
 }
 
+// What the latest run of the compatibility matrix in this repository found.
+function compatibility() {
+  const file = readFileSync(new URL('../matrix/report.db', import.meta.url))
+  const history = new ReadArrayList(openBytes(file).rootCursor())
+  const report = readReport(history.getCursor(-1)!)
+  const everything = report.cases.filter(({ id }) => !problems(report, id).length)
+  const partly = report.cases.flatMap(({ id, title }) =>
+    problems(report, id).map(
+      (problem) => `- **${title}.** ${headline(report, id, problem)} ${problem.note}`,
+    ),
+  )
+  return `Every language wrote a set of files, and every language then read and changed them. Last run on ${report.at.slice(0, 10)} with ${report.languages.map(({ name, version }) => `${name} (${version})`).join(', ')}.
+
+These work in every combination: ${everything.map(({ title }) => title.toLowerCase()).join('; ')}.
+
+These have limits:
+
+${partly.join('\n')}
+
+The full results are a xitdb database at /compatibility.db.`
+}
+
 export function agentsMarkdown() {
   return `# xitdb
 
@@ -87,9 +112,13 @@ ${limits.map(({ title, text }) => `- **${title}.** ${text}`).join('\n')}
 1. **One writer at a time.** When several processes can write, take an exclusive file lock first.
 2. **One database object per thread** in Zig, Java and TypeScript.
 3. **Open read-only when you only read.** Opening an empty file for writing turns it into a new database.
-4. **Freeze after cloning inside a transaction.** Storing an existing list or map under a second key shares it. Writes later in the same transaction would change both unless you freeze first. Clojure and the high-level C++ API do this for you.
+4. **Freeze after cloning inside a transaction.** Storing an existing list or map under a second key shares it. Writes later in the same transaction would change both unless you freeze first. In Clojure, wrap the value in \`xdb/freeze!\`. Zig, Java and TypeScript have \`freeze\` on the database. The high-level C++ API does this for you.
 5. **Clojure files that other languages read need compat mode.** Create them with \`{:mode :compat}\` and use strings as keys. The default mode hashes keys in a way that only Clojure can look up.
 6. **Compaction drops the history.** It copies the latest version into a new file and leaves the old file as it was.
+
+## Which languages can open each other’s files
+
+${compatibility()}
 
 ${languages.map(guide).join('\n\n')}
 `

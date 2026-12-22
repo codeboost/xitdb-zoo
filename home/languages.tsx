@@ -52,7 +52,8 @@ export function Languages({
         <h2>One file, five languages</h2>
         <p>
           Every language gets a library that feels at home in it, and they all share one file format.
-          Write a file in one and open it in another.
+          Write a file in one and open it in another.{' '}
+          <a href="/compatibility/">See what we checked</a>.
         </p>
       </div>
       <div className="enclosures" role="group" aria-label="Language">
