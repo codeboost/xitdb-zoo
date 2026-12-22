@@ -196,7 +196,7 @@ export function FileMap({
           />
         </div>
       </div>
-      <figure className="map">
+      <figure className="file-map">
         <canvas
           ref={canvas}
           role="img"
