@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { agentsMarkdown } from '../agents-markdown.ts'
 import { animalNames, animals, ceiling, field, pointOf, rubble, type Blocks } from '../animals.ts'
 import { languages } from '../content.ts'
+import { apply, change, type Changes } from '../draft.ts'
 import { LiveFile } from '../live-file.ts'
 import { openListing } from '../open-listing.ts'
 import { recordSwap } from '../power-cut.ts'
@@ -58,9 +59,9 @@ test('a change leaves every earlier version alone, and going back is cheap', () 
   file.smash(5, rubble(file.at(5).blocks, seeded(3)))
   file.restore(5)
   const [key] = file.at(6 + 1).blocks.keys()
-  file.remove(7, key)
+  file.edit(7, new Map([[key, null]]))
   // Editing an old version makes a new one from it.
-  file.add(2, '0,0,9', '#112233')
+  file.edit(2, new Map([['0,0,9', '#112233']]))
 
   before.forEach((blocks, i) => assert.deepEqual(file.at(i).blocks, blocks, 'version ' + i))
   assert.deepEqual(new Map([...file.at(7).blocks].sort()), new Map([...before[5]].sort()))
@@ -69,6 +70,37 @@ test('a change leaves every earlier version alone, and going back is cheap', () 
   assert.ok(wrote(file, 7) < 400, 'going back wrote ' + wrote(file, 7))
   assert.ok(wrote(file, 8) * 5 < wrote(file, 6), 'one block costs less than all of them')
   assert.equal(file.tree().count, 10)
+})
+
+test('a draft is saved as one version, and edits that cancel out leave nothing to save', () => {
+  const file = gecko()
+  const stored = file.at(5).blocks
+  const [[a, colorA], [b], [c]] = stored
+  let changes: Changes = new Map()
+  const edit = (key: string, color: string | null) =>
+    void (changes = change(stored, changes, key, color))
+  edit(a, null)
+  edit('0,0,9', '#112233')
+  edit('0,0,9', null)
+  edit(a, colorA)
+  edit('0,0,9', null)
+  assert.equal(changes.size, 0)
+
+  edit(a, null)
+  edit(b, null)
+  edit(c, '#112233')
+  edit('0,0,9', '#445566')
+  const shown = apply(stored, changes)
+  file.edit(5, changes)
+  assert.equal(file.count, 7)
+  assert.equal(file.versions[6].change, 'Add 2 blocks, remove 3')
+  assert.deepEqual(new Map([...file.at(6).blocks].sort()), new Map([...shown].sort()))
+})
+
+test('an animal can lose its last block', () => {
+  const file = gecko()
+  file.edit(5, new Map([...file.at(5).blocks.keys()].map((key) => [key, null])))
+  assert.equal(file.at(6).blocks.size, 0)
 })
 
 test('a power cut after any write leaves the old animal or the new one, whole', () => {
