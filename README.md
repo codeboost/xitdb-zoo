@@ -24,7 +24,11 @@ npm run build
 npm run preview
 ```
 
-`npm test` covers the landing page, the matrix and University. `npm run build` type-checks and writes the whole site to `dist/`. The site expects to be served from the root of a domain. University also still runs and builds on its own from `university/`.
+`npm test` covers the landing page, the matrix and University. `npm run build` type-checks and writes the whole site to `dist/`. The site expects to be served from the root of a domain, unless `SITE_BASE` names a folder for it, such as `/xitdb-zoo/`. University also still runs and builds on its own from `university/`.
+
+## Publishing
+
+`.github/workflows/site.yml` tests and builds the site on every push. On the main branch it also publishes to GitHub Pages at <https://codeboost.github.io/xitdb-zoo/>, and does so again after each nightly run of the matrix, with the latest report. Pages has to be on, under Settings, Pages, with “GitHub Actions” as the source. For a domain of its own, set `SITE_BASE` in the workflow to `/`.
 
 ## The landing page
 

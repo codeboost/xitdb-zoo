@@ -156,7 +156,7 @@ function Header({ chapter }: { chapter: number }) {
         <div className="brand">
           {/* A saved copy of University has no home page next to it. */}
           <a href={location.protocol === 'file:' ? '#sharing' : '../'}>
-            <img width="31" height="33" src="/mark.svg" alt="" />
+            <img width="31" height="33" src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
             xitdb
           </a>
           <a href="#sharing" onClick={() => window.scrollTo(0, 0)}>

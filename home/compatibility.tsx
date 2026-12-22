@@ -11,8 +11,9 @@ import { Footer } from './footer.tsx'
 import { Header } from './header.tsx'
 import { openBytes } from './live-file.ts'
 import { Sculpture } from './sculpture.tsx'
+import { site } from './site.ts'
 
-const file = '/compatibility.db'
+const file = site('compatibility.db')
 // The timeline shows this many of the newest runs.
 const shown = 90
 const day = (at: string) =>

@@ -47,6 +47,8 @@ function compatibilityReport(): Plugin {
 }
 
 export default defineConfig({
+  // The folder of the domain that the site is in, with a slash at both ends.
+  base: process.env.SITE_BASE ?? '/',
   publicDir: 'university/public',
   plugins: [agents(), compatibilityReport()],
   resolve: { alias: { fs: stubs, crypto: stubs } },

@@ -1,4 +1,5 @@
 import { languages } from './content.ts'
+import { site } from './site.ts'
 
 export function Footer() {
   return (
@@ -15,10 +16,10 @@ export function Footer() {
             </li>
           ))}
           <li>
-            <a href="/compatibility/">Compatibility</a>
+            <a href={site('compatibility/')}>Compatibility</a>
           </li>
           <li>
-            <a href="/agents/">AI agent</a>
+            <a href={site('agents/')}>AI agent</a>
           </li>
         </ul>
       </div>

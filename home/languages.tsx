@@ -6,6 +6,7 @@ import { languages } from './content.ts'
 import { bytesOf, type LiveFile } from './live-file.ts'
 import { openListing } from './open-listing.ts'
 import { Sculpture } from './sculpture.tsx'
+import { site } from './site.ts'
 
 const sources = import.meta.glob<string>('./open/*', {
   eager: true,
@@ -53,7 +54,7 @@ export function Languages({
         <p>
           Every language gets a library that feels at home in it, and they all share one file format.
           Write a file in one and open it in another.{' '}
-          <a href="/compatibility/">See what we checked</a>.
+          <a href={site('compatibility/')}>See what we checked</a>.
         </p>
       </div>
       <div className="enclosures" role="group" aria-label="Language">

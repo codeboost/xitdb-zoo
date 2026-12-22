@@ -79,7 +79,7 @@ These have limits:
 
 ${partly.join('\n')}
 
-The full results are a xitdb database at /compatibility.db.`
+The full results are a xitdb database, compatibility.db, next to this file on the website.`
 }
 
 export function agentsMarkdown() {

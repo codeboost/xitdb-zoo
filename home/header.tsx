@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Bot, GraduationCap, Grid3x3, Moon, Network, Sun } from 'lucide-react'
+import { site } from './site.ts'
 
 export function Header({ page }: { page?: 'compatibility' | 'agents' }) {
   const [dark, setDark] = useState(() => {
@@ -20,20 +21,20 @@ export function Header({ page }: { page?: 'compatibility' | 'agents' }) {
   return (
     <header>
       <div className="shell bar">
-        <a className="brand" href="/">
-          <img width="31" height="33" src="/mark.svg" alt="" />
+        <a className="brand" href={site('')}>
+          <img width="31" height="33" src={site('mark.svg')} alt="" />
           xitdb
         </a>
         <nav>
-          <a className="tool" href="/university/" aria-label="University">
+          <a className="tool" href={site('university/')} aria-label="University">
             <GraduationCap /> <span>University</span>
           </a>
-          <a className="tool" href="/university/#visualizer" aria-label="Tree visualizer">
+          <a className="tool" href={site('university/#visualizer')} aria-label="Tree visualizer">
             <Network /> <span>Tree visualizer</span>
           </a>
           <a
             className="tool"
-            href="/compatibility/"
+            href={site('compatibility/')}
             aria-label="Compatibility"
             aria-current={page === 'compatibility' ? 'page' : undefined}
           >
@@ -41,7 +42,7 @@ export function Header({ page }: { page?: 'compatibility' | 'agents' }) {
           </a>
           <a
             className="tool"
-            href="/agents/"
+            href={site('agents/')}
             aria-label="AI agent"
             aria-current={page === 'agents' ? 'page' : undefined}
           >

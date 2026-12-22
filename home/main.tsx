@@ -18,6 +18,7 @@ import { Hero } from './hero.tsx'
 import { Languages } from './languages.tsx'
 import { LiveFile } from './live-file.ts'
 import { Plug } from './plug.tsx'
+import { site } from './site.ts'
 
 // The examples come with recorded databases, so they load when the reader gets close.
 const Readme = lazy(() => import('./readme.tsx'))
@@ -110,7 +111,7 @@ function App() {
             xitdb University explains the trees behind all this in six interactive lessons, and lets you
             draw the file for any JSON you paste.
           </p>
-          <a className="primary" href="/university/">
+          <a className="primary" href={site('university/')}>
             <GraduationCap /> Go to University
           </a>
         </section>
