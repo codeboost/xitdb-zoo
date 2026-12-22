@@ -1,0 +1,5 @@
+{
+  "extends": "./university/tsconfig.json",
+  "include": ["home", "university/src"],
+  "exclude": ["home/open", "home/dev", "home/tests", "home/agents-markdown.ts"]
+}

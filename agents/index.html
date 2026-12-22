@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf9f5" />
+    <meta name="description" content="Everything an AI agent needs to use xitdb, as markdown." />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="alternate" type="text/markdown" href="/agents.md" />
+    <link rel="stylesheet" href="../home/index.css" />
+    <title>xitdb for AI agents</title>
+  </head>
+  <body>
+    <div id="header"></div>
+    <main class="shell agents-page">
+      <h1>For your AI agent</h1>
+      <p>
+        This is what an agent needs to use xitdb well: when to pick it, how to install it in each
+        language, code that has been run, and the mistakes to avoid. Agents can fetch it from
+        <a href="/agents.md">/agents.md</a>.
+      </p>
+      <div class="agents-actions">
+        <button class="primary" id="copy">Copy as markdown</button>
+        <a class="secondary" href="/agents.md">Open the plain file</a>
+      </div>
+      <pre class="markdown" id="markdown" tabindex="0"><!--markdown--></pre>
+    </main>
+    <footer></footer>
+    <script type="module" src="../home/agents-page.tsx"></script>
+  </body>
+</html>

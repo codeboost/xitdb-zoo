@@ -153,10 +153,16 @@ function Header({ chapter }: { chapter: number }) {
   return (
     <header>
       <div className={'shell bar' + (chapter < 0 ? ' wide' : '')}>
-        <a className="brand" href="#sharing" onClick={() => window.scrollTo(0, 0)}>
-          <img width="31" height="33" src="/mark.svg" alt="" />
-          xitdb <span>University</span>
-        </a>
+        <div className="brand">
+          {/* A saved copy of University has no home page next to it. */}
+          <a href={location.protocol === 'file:' ? '#sharing' : '../'}>
+            <img width="31" height="33" src="/mark.svg" alt="" />
+            xitdb
+          </a>
+          <a href="#sharing" onClick={() => window.scrollTo(0, 0)}>
+            <span>University</span>
+          </a>
+        </div>
         <nav>
           <a
             className="tool"

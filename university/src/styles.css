@@ -137,6 +137,10 @@ nav,
   letter-spacing: -1.35px;
   font-weight: 700;
 }
+.brand a {
+  display: flex;
+  align-items: center;
+}
 .brand img {
   margin-right: 11px;
 }
