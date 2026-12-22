@@ -100,7 +100,7 @@ html {
 .hero-words > * {
   pointer-events: auto;
 }
-.hero h1 {
+.hero h1:not(.sr-only) {
   font-size: clamp(58px, 7.6vw, 116px);
   line-height: 0.94;
   letter-spacing: -0.062em;
@@ -112,6 +112,10 @@ html {
   max-width: 400px;
 }
 .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
   margin: 28px 0 30px;
 }
 .hero-words .hero-languages {
@@ -131,6 +135,93 @@ html {
   position: relative;
   margin: 0 -4vw 0 -7vw;
   min-height: 0;
+}
+/* The value takes the place of the words, beside the animal it describes. */
+.hero-words.with-value {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 26px 0 14px;
+}
+.with-value .hero-actions {
+  margin: 18px 0 0;
+}
+.hero-words .value-note {
+  font-size: 15px;
+  max-width: none;
+}
+.value.snippet {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 12px 0 0;
+  padding: 14px 16px 14px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.value > div {
+  padding-left: 16px;
+}
+.value ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: version;
+}
+.value li {
+  position: relative;
+  counter-increment: version;
+  padding-left: 48px;
+}
+.value li::before {
+  content: counter(version);
+  position: absolute;
+  left: 0;
+  width: 36px;
+  text-align: right;
+  color: var(--sub);
+}
+.value li button {
+  display: block;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.value li button:hover {
+  background: var(--hover);
+}
+.value .open::before {
+  color: var(--fire);
+  font-weight: 700;
+}
+.value .in {
+  padding-left: 2ch;
+}
+.value .in-two {
+  width: max-content;
+  min-width: 100%;
+  padding-left: 4ch;
+}
+.value [data-key]:hover {
+  background: var(--hover);
+}
+.value [data-key] i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  box-shadow: inset 0 0 0 1px #0003;
+}
+.value .unsaved {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
 }
 .tools {
   position: absolute;
@@ -164,6 +255,30 @@ html {
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 1px 2px #2422;
+}
+.save {
+  display: flex;
+  gap: 4px;
+}
+.save button {
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.save button:hover {
+  background: var(--hover);
+}
+.save .save-now,
+.save .save-now:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.save svg {
+  width: 16px;
 }
 .swatches {
   display: flex;
@@ -222,6 +337,7 @@ html {
   gap: clamp(1px, 0.25vw, 4px);
 }
 .bars i {
+  position: relative;
   flex: 1;
   height: 100%;
   display: flex;
@@ -232,6 +348,16 @@ html {
   border-radius: 4px 4px 0 0;
   background: var(--bar);
   transition: background 0.15s;
+}
+.bars .unsaved::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fire);
 }
 .bars .later b {
   background: var(--bar-later);
@@ -327,11 +453,11 @@ figure {
   height: 330px;
   margin: 18px -20px 0;
 }
-.map {
+.file-map {
   display: flex;
   flex-direction: column;
 }
-.map > canvas {
+.file-map > canvas {
   width: 100%;
   height: 520px;
   cursor: crosshair;
@@ -371,10 +497,10 @@ figure {
   background: var(--map-old);
   box-shadow: inset 0 0 0 1px var(--line);
 }
-.map .timeline {
+.file-map .timeline {
   height: 40px;
 }
-.map .version-line {
+.file-map .version-line {
   margin-top: 10px;
 }
 
@@ -718,12 +844,22 @@ footer a:hover {
     max-height: none;
     padding-top: 34px;
   }
-  .hero h1 {
+  .hero h1:not(.sr-only) {
     font-size: clamp(52px, 14.5vw, 96px);
     margin-bottom: 20px;
   }
   .hero-actions {
     margin: 22px 0 18px;
+  }
+  .hero-words.with-value {
+    padding: 0;
+  }
+  .value.snippet {
+    flex: none;
+    height: 380px;
+  }
+  .with-value .hero-actions {
+    margin-bottom: 18px;
   }
   .hero-stage {
     height: min(105vw, 620px);
@@ -758,7 +894,7 @@ footer a:hover {
   .plug-section .split-words {
     order: 0;
   }
-  .map > canvas {
+  .file-map > canvas {
     height: 420px;
   }
   .plug .sculpture {
@@ -786,6 +922,30 @@ footer a:hover {
   }
 }
 @media (max-width: 635px) {
+  .hero-actions {
+    gap: 8px;
+  }
+  .home .hero-actions > button {
+    padding: 0 14px;
+    gap: 8px;
+  }
+  /* Two rows at most, so that the animal stays clear of them. */
+  .tools {
+    left: 4vw;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .tools .swatches {
+    order: -1;
+    gap: 5px;
+    margin-right: auto;
+  }
+  .swatches button {
+    width: 24px;
+    height: 24px;
+  }
   .map-animal {
     margin-inline: -4vw;
   }

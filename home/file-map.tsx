@@ -148,12 +148,13 @@ export function FileMap({
 
   function pull(key: string) {
     setPointed({})
-    file.remove(at, key)
+    file.edit(at, new Map([[key, null]]))
     seek(file.count - 1)
   }
   // The highest block, which is always in plain sight.
-  const highest = [...blocks.keys()].reduce((best, key) =>
-    pointOf(key).z > pointOf(best).z ? key : best,
+  const highest = [...blocks.keys()].reduce(
+    (best, key) => (pointOf(key).z > pointOf(best).z ? key : best),
+    '0,0,-1',
   )
   const readBytes = route.reduce((sum, { size }) => sum + size, 0)
   const note = pointed.key
@@ -195,7 +196,7 @@ export function FileMap({
           />
         </div>
       </div>
-      <figure className="map">
+      <figure className="file-map">
         <canvas
           ref={canvas}
           role="img"

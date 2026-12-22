@@ -1,5 +1,5 @@
-// The database behind the page. The animal on screen is read from it, and every change a
-// visitor makes is a transaction that adds one version to its history.
+// The database behind the page. The animal on screen is read from it, and everything a
+// visitor saves is a transaction that adds one version to its history.
 import {
   Bytes,
   CoreMemory,
@@ -15,6 +15,7 @@ import {
 } from 'xitdb'
 import { readDiskTree, sha1Hasher, type ListNode } from '../university/src/disk-tree.ts'
 import { pointOf, type AnimalName, type Blocks } from './animals.ts'
+import { describe, type Changes } from './draft.ts'
 
 export type Version = { change: string; start: number; end: number }
 export type Moment = { animal: AnimalName; change: string; blocks: Blocks }
@@ -120,15 +121,14 @@ export class LiveFile {
   smash(from: number, pile: Blocks) {
     this.commit(from, 'Smash the ' + this.at(from).animal, (moment) => replaceBlocks(moment, pile))
   }
-  add(from: number, key: string, color: string) {
-    this.commit(from, 'Add a block', (moment) =>
-      new WriteCountedHashMap(moment.putCursor('blocks')).put(key, new Bytes(color)),
-    )
-  }
-  remove(from: number, key: string) {
-    this.commit(from, 'Remove a block', (moment) =>
-      new WriteCountedHashMap(moment.putCursor('blocks')).remove(key),
-    )
+  // However many blocks change, they become one version together.
+  edit(from: number, changes: Changes) {
+    this.commit(from, describe(this.at(from).blocks, changes), (moment) => {
+      const map = new WriteCountedHashMap(moment.putCursor('blocks'))
+      for (const [key, color] of changes)
+        if (color === null) map.remove(key)
+        else map.put(key, new Bytes(color))
+    })
   }
   // Makes an old version the latest again, by pointing at it.
   restore(version: number) {

@@ -33,7 +33,8 @@ npm run preview
 ## The landing page
 
 - `animals.ts` holds the voxel animals and `scene.ts` draws them. Neither knows about xitdb.
-- `live-file.ts` is the page’s database. Each edit is a transaction, and `file-map.tsx` draws the resulting file byte for byte with University’s decoder.
+- `live-file.ts` is the page’s database. Each save is a transaction, and `file-map.tsx` draws the resulting file byte for byte with University’s decoder.
+- `draft.ts` holds the blocks a visitor added or removed but hasn’t saved. `value.tsx` prints everything in the database beside the animal.
 - `power-cut.ts` records every write of one transaction, so that the page can stop after any of them and open what is left. A test opens the file after each one.
 - `readme.tsx` embeds University’s code viewer with its lessons.
 - `open/` has one program per language that reads the `zoo.db` file you can download from the page. The page shows the part between the `show` and `end` comments.
