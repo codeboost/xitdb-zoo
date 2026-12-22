@@ -16,12 +16,28 @@
 (defn cannot [reason]
   (throw (ex-info reason {:cannot true})))
 
+;; New in xitdb-clj 0.8.0. The matrix tests the newest release, so until that is out these
+;; are nil and Clojure can't do the cases that need them.
+(defn since-0-8 [sym]
+  (try (requiring-resolve sym) (catch java.io.FileNotFoundException _ nil)))
+(def tagged-bytes (since-0-8 'xitdb.db/tagged-bytes))
+(def insert (since-0-8 'xitdb.linked/insert))
+(def slice (since-0-8 'xitdb.linked/slice))
+(def join (since-0-8 'xitdb.linked/join))
+(defn linked-change [f coll & args]
+  (when-not f
+    (cannot "xitdb-clj adds to a list at the front, and has no functions to insert into, slice or join one."))
+  (apply f coll args))
+
 (defn utf8 ^bytes [^String s] (.getBytes s StandardCharsets/UTF_8))
-(defn hex->text [^String digits]
-  (try
-    (str (.decode (.newDecoder StandardCharsets/UTF_8) (ByteBuffer/wrap (.parseHex hex digits))))
-    (catch CharacterCodingException _
-      (cannot "xitdb-clj has no type for binary data."))))
+(defn hex->text
+  "The bytes as text, or as they are if they aren't text."
+  [^String digits]
+  (let [content (.parseHex hex digits)]
+    (try
+      (str (.decode (.newDecoder StandardCharsets/UTF_8) (ByteBuffer/wrap content)))
+      (catch CharacterCodingException _
+        (if tagged-bytes content (cannot "xitdb-clj has no type for binary data."))))))
 (defn text->hex [s] (.formatHex hex (utf8 s)))
 (defn ->key [digits]
   (cond-> (hex->text digits) *clojure-mode?* keyword))
@@ -32,14 +48,19 @@
       nil
       (case (first token)
         \i (parse-long body)
-        \u (cannot "xitdb-clj stores every integer as a signed one.")
+        \u (let [n (bigint body)]
+             (if (and tagged-bytes (> n Long/MAX_VALUE))
+               n
+               (cannot "xitdb-clj stores every new integer as a signed one.")))
         \f (Double/longBitsToDouble (HexFormat/fromHexDigitsToLong body))
         \b (hex->text body)
         \r (apply str (take (parse-long body) (cycle "abcdefghijklmnopqrstuvwxyz")))
         \t (let [[tag content] (str/split body #":" -1)]
              (if (= tag (text->hex "bl"))
                (= content (text->hex "#t"))
-               (cannot "xitdb-clj only writes the format tags of its own types.")))))))
+               (if tagged-bytes
+                 (tagged-bytes (hex->text tag) (.parseHex hex content))
+                 (cannot "xitdb-clj only writes the format tags of its own types."))))))))
 
 (defn parse
   "Returns the value at the start of `source` and the text after it."
@@ -92,20 +113,27 @@
   (if (empty? path) (apply f root args) (apply update-in root path f args)))
 
 (defn change [root line]
-  (let [[op at a] (str/split line #" ")
+  (let [[op at a b] (str/split line #" ")
         at (path at)]
     (case op
-      "put"    (let [v (value a)] (update-at root at (constantly v)))
+      ;; Clojure has one type for integers, so replacing an unsigned one looks like this.
+      "put"    (let [v (if (and (str/starts-with? a "u") (integer? (get-in root at)))
+                         (parse-long (subs a 1))
+                         (value a))]
+                 (update-at root at (constantly v)))
       "add"    (update-at root at
                           (fn [coll]
-                            (when (instance? XITDBWriteLinkedArrayList coll)
-                              (cannot "xitdb-clj adds to a list at the front, and has no functions to insert into, slice or join one."))
-                            (conj coll (value a))))
+                            (if (instance? XITDBWriteLinkedArrayList coll)
+                              (linked-change insert coll (count coll) (value a))
+                              (conj coll (value a)))))
+      "insert" (update-at root at #(linked-change insert % (parse-long a) (value b)))
+      "keep"   (update-at root at #(linked-change slice % (parse-long a) (+ (parse-long a) (parse-long b))))
+      "join"   (update-at root at #(linked-change join % (get-in root (path a))))
       "drop"   (update-at root at disj (value a))
       "remove" (update-at root (pop at) dissoc (peek at))
       ;; Without freeze!, both keys would keep changing together until the commit.
       "copy"   (assoc-in root (path a) (xdb/freeze! (get-in root at)))
-      (cannot "xitdb-clj has no functions to insert into, slice or join lists."))))
+      (throw (IllegalArgumentException. (str "Unknown operation " op))))))
 
 (declare read-value)
 (def listed "!found only by listing")
@@ -144,12 +172,14 @@
       (integer? v) (str "n" v)
       (double? v)  (str "f" (.toHexDigits hex (Double/doubleToRawLongBits v)))
       (boolean? v) (str "t" (text->hex "bl") ":" (text->hex (if v "#t" "#f")))
-      (string? v)  (let [content (utf8 v)]
+      (or (string? v) (bytes? v))
+                   (let [^bytes content (if (string? v) (utf8 v) v)]
                      (if (> (count content) 64)
                        (str "h" (count content) ":"
                             (.formatHex hex (.digest (MessageDigest/getInstance "SHA-1") content)))
                        (str "b" (.formatHex hex content))))
       (coll? v)    (read-collection v)
+      (:tag v)     (str "t" (text->hex (:tag v)) ":" (.formatHex hex ^bytes (:bytes v)))
       :else        (str "!an unknown type " (.getSimpleName (class v))))
     (catch Exception e
       (str "!" (message e)))))
