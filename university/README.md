@@ -51,9 +51,9 @@ Each lesson loads its own starting history. Expand **Database setup** to see how
 
 Click a statement to run through it, or click the block header to run the whole block and its prerequisites. **Step** advances one statement. The history arrows revisit jumps, and the slider and **Play** follow execution order.
 
-In lesson 01, Zig, TypeScript and Java have 14 steps. A **Preview** stops a callback early and completes it in a scratch database so you can inspect the bytes. Clojure has six steps because `reset!` and `swap!` each write a complete version. Switching to Clojure during a write shows the result of the whole expression. Switch straight back to return to the exact statement. The history arrows skip consecutive visits to the same expression.
+In lesson 01, Zig, TypeScript and Java have 14 steps. A **Preview** stops a callback early and completes it in a scratch database so you can inspect the bytes. Clojure and C++ have six steps because `reset!` and `swap!`, or `reset` and `swap`, each write a complete version. Switching to one of them during a write shows the result of the whole expression. Switch straight back to return to the exact statement. The history arrows skip consecutive visits to the same expression.
 
-TypeScript runs live in the browser. Zig, Java and Clojure replay the bytes, transaction boundaries and read results captured by running the examples in their own runtimes. All four use the same tree and value views. The viewer shows the variable names introduced so far, including aliases for earlier versions.
+TypeScript runs live in the browser. Zig, Java, Clojure and C++ replay the bytes, transaction boundaries and read results captured by running the examples in their own runtimes. All five use the same tree and value views. The viewer shows the variable names introduced so far, including aliases for earlier versions.
 
 ### Adding examples
 
@@ -70,7 +70,9 @@ npm run build:example
 npm test
 ```
 
-Regeneration uses Zig 0.17 with [xitdb at c126134](https://github.com/xit-vcs/xitdb/tree/c126134184cec0820256a0afecc609d7a9b3e288) at `../../xitdb`, a JDK with source-file execution and HexFormat, and the Clojure CLI. The CLI resolves Clojure 1.12.0 and xitdb-clj 0.7.2, which brings in xitdb Java 0.48.0. Java and Clojure generate fresh file metadata on each run, so their recorded bytes can change even when the values stay the same. Tests check source hashes, transaction boundaries, decoded data, variable labels and read results.
+Name one or more of `zig`, `java`, `clj` and `cpp` to record only those, as in `npm run build:example cpp`.
+
+Regeneration uses Zig 0.17 with [xitdb at c126134](https://github.com/xit-vcs/xitdb/tree/c126134184cec0820256a0afecc609d7a9b3e288) at `../../xitdb`, a C++17 compiler with [xitdb-cpp](https://github.com/codeboost/xitdb-cpp) at `../../xitdb-cpp`, a JDK with source-file execution and HexFormat, and the Clojure CLI. The CLI resolves Clojure 1.12.0 and xitdb-clj 0.7.2, which brings in xitdb Java 0.48.0. The fifth lesson uses the low-level C++ API, because the high-level one freezes copies for you. Java, Clojure and C++ generate fresh file metadata on each run, so their recorded bytes can change even when the values stay the same. Tests check source hashes, transaction boundaries, decoded data, variable labels and read results.
 
 ## Tree visualizer
 

@@ -1,0 +1,6 @@
+{
+  "extends": "../university/tsconfig.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["."],
+  "exclude": [".cache"]
+}

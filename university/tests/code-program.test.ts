@@ -120,6 +120,29 @@ test('Clojure records two whole transactions and four reads in expression order'
   }
 })
 
+test('C++ records two whole transactions and four reads in statement order', () => {
+  const source = example('cpp').toString()
+  const { blocks, bindings } = listing(source)
+  assert.deepEqual(
+    blocks.map((block) => block.map((line) => line.step)),
+    [[1], [2], [3, 4, 5, 6]],
+  )
+  const run = recordedRunner(JSON.parse(example('cpp.json').toString()))
+  for (const step of [0, 1, 2, 3, 4, 5, 6, 1, 0]) {
+    const { db, ends, output } = run(step)
+    const root = readDiskTree(db)
+    assert.deepEqual(jsonOf(root), [fruits, food].slice(0, step))
+    assert.equal(ends.at(-1), db.core.length())
+    assert.deepEqual(output, step < 4 ? {} : step < 6 ? { before: 3 } : { before: 3, after: 5 })
+    assert.equal(root.kind, 'list')
+    const names = variableNames(root, step, bindings)
+    const [first, second] = itemsOf(root)
+    assert.equal(names.get(root), 'db')
+    if (first) assert.equal(names.get(first), step >= 3 ? 'fruits, original' : 'fruits')
+    if (second) assert.equal(names.get(second), step >= 5 ? 'food, current' : 'food')
+  }
+})
+
 test('Clojure playback names the database and only the vars introduced so far', () => {
   const { setup, blocks, bindings } = listing(example('clj').toString())
   assert.match(setup, /\(def db \(xdb\/xit-db :memory\)\)/)
@@ -163,7 +186,7 @@ test('switching languages maps a preview to its enclosing expression and preserv
 })
 
 test('checked-in recordings match the example sources and contain a frame for every stop', () => {
-  for (const ext of ['zig', 'java', 'clj']) {
+  for (const ext of ['zig', 'java', 'clj', 'cpp']) {
     const source = example(ext)
     const recording = JSON.parse(example(ext + '.json').toString())
     assert.equal(recording.frames.length, listing(source.toString()).checkpoints.length)

@@ -1,6 +1,8 @@
 import type { CodeLesson } from '../code-program.ts'
 
-type Lesson = Omit<CodeLesson, 'programs'> & { clojure?: string[] }
+// Some languages do a step differently enough to need their own words for a section.
+type Prose = Partial<Record<string, (string | undefined)[]>>
+type Lesson = Omit<CodeLesson, 'programs'> & { prose?: Prose }
 const section = (title: string, prose: string) => ({ title, prose })
 const step = (message: string, path?: string, version?: number) => ({ message, path, version })
 const preview = (message: string, path?: string) => ({ message, path, preview: true })
@@ -89,7 +91,7 @@ export const documents: Lesson[] = [
   {
     title: 'Reading a document',
     intro:
-      'Start with the document from lesson 02. Follow the highlighted path to see how a read reaches one value inside it.',
+      'Start with the document from the previous lesson. Follow the highlighted path to see how a read reaches one value inside it.',
     versions: [seed],
     sections: [
       section(
@@ -101,10 +103,16 @@ export const documents: Lesson[] = [
         'Follow people to index 1. This time the item is another map, so there’s one more key to look up.',
       ),
     ],
-    clojure: [
-      'Dereferencing db gives you a map backed by the database. Read the first fruit without materializing the whole document.',
-      'Read Bob’s map with nth. Then use get-in to follow the entire path to his name in one expression.',
-    ],
+    prose: {
+      Clojure: [
+        'Dereferencing db gives you a map backed by the database. Read the first fruit without materializing the whole document.',
+        'Read Bob’s map with nth. Then use get-in to follow the entire path to his name in one expression.',
+      ],
+      'C++': [
+        'deref gives you a View of the latest document. It works like a cursor, so nothing is loaded until you ask for a value with as.',
+        'Read Bob’s map by index. Then use get_in to follow the entire path to his name in one call.',
+      ],
+    },
     steps: [
       step('One saved document, two paths to explore.'),
       step('Open the document at the latest history slot.', 'v1'),
@@ -148,6 +156,11 @@ export const documents: Lesson[] = [
     intro:
       'Two keys can point to the same list. Inside a transaction that list can still change. Try the same edit twice to see why freezing matters.',
     versions: ['Empty map', 'Share a list', 'Freeze before editing'],
+    prose: {
+      'C++': [
+        'The high-level C++ API freezes copies for you, so this lesson uses the low-level one. Point cities at the big list, then add Rome and Oslo through cities.',
+      ],
+    },
     sections: [
       section(
         'Give one list two names',

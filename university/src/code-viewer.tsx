@@ -17,6 +17,7 @@ import {
   type CodeLine,
 } from './code-program.ts'
 import { PopupMenu } from './popup-menu'
+import { syntax } from './syntax.tsx'
 import { readDiskTree } from './disk-tree.ts'
 import { DatabaseView, makeDiagram } from './visualizer.tsx'
 
@@ -27,61 +28,13 @@ const languageIcons = import.meta.glob<string>('./language-icons/*.svg', {
   import: 'default',
 })
 
-function languageIcon(name: string) {
+export function languageIcon(name: string) {
   const src = languageIcons['./language-icons/' + name.toLowerCase() + '.svg']
   return src ? (
     <img className="language-icon" data-language={name} src={src} alt="" />
   ) : (
     <CodeXml className="language-icon" aria-hidden="true" />
   )
-}
-
-// Highlight only the tokens used in these small, read-only examples.
-const keywords = new Set([
-  'const',
-  'var',
-  'try',
-  'new',
-  'struct',
-  'fn',
-  'pub',
-  'void',
-  'null',
-  'import',
-  'def',
-  'require',
-  'conj',
-  'throw',
-  'catch',
-  'if',
-  'return',
-  'error',
-  'let',
-  'when',
-  'defn',
-])
-function syntax(line: string) {
-  return line.split(/("[^"]*"|'[^']*'|[@:]?\w+(?:[\/-]\w+)*!?)/g).map((token, i, parts) => {
-    if (i % 2 === 0) return token
-    const kind = /^['"]/.test(token)
-      ? 'string'
-      : keywords.has(token) || token.startsWith(':')
-        ? 'keyword'
-        : /^\d/.test(token)
-          ? 'number'
-          : /^[A-Z@]/.test(token)
-            ? 'type'
-            : parts[i + 1]?.startsWith('(') || parts[i - 1]?.endsWith('(')
-              ? 'call'
-              : ''
-    return kind ? (
-      <span key={i} className={kind}>
-        {token}
-      </span>
-    ) : (
-      token
-    )
-  })
 }
 
 function CodeBlock({
@@ -154,8 +107,11 @@ export function CodeViewer({
   onLanguageChange,
   picker,
   footer,
+  embedded = false,
 }: {
   lesson: CodeLesson
+  // Inside another page, the lesson's title is one heading among others.
+  embedded?: boolean
   language?: number
   onLanguageChange?: (language: number) => void
   picker?: ReactNode
@@ -167,6 +123,7 @@ export function CodeViewer({
   const [trail, setTrail] = useState({ stops: [0], index: 0 })
   const [playing, setPlaying] = useState(false)
   const reader = useRef<HTMLDivElement>(null)
+  const [Title, Subtitle] = embedded ? (['h3', 'h4'] as const) : (['h1', 'h2'] as const)
   const program = lesson.programs[language]
   const { step, last, checkpoint, previous, next } = playback(program, trail)
   const current = lesson.steps[checkpoint]
@@ -343,10 +300,10 @@ export function CodeViewer({
           />
         </div>
         <div className="code-reader" ref={reader}>
-          <h1>
+          <Title>
             {lesson.title}
             <em>.</em>
-          </h1>
+          </Title>
           <p>{lesson.intro}</p>
           <details className="sample-setup">
             <summary>Database setup</summary>
@@ -361,10 +318,10 @@ export function CodeViewer({
           </details>
           {lesson.sections.map(({ title, prose }, i) => (
             <section className="example-section" key={title}>
-              <h2>
+              <Subtitle>
                 <span>{String(i + 1).padStart(2, '0')}</span>
                 {title}
-              </h2>
+              </Subtitle>
               <p>{program.prose?.[i] ?? prose}</p>
               <CodeBlock
                 lines={program.blocks[i]}

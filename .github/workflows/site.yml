@@ -1,0 +1,61 @@
+name: Website
+
+on:
+  push:
+  # The matrix saves a new report every night.
+  workflow_run:
+    workflows: [Compatibility matrix]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Where the site is on its domain. With a custom domain this becomes "/".
+  SITE_BASE: /xitdb-zoo/
+  REPORT_BRANCH: compatibility-report
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Get the latest compatibility report
+        run: |
+          # Until the matrix has run on the main branch, the one in the repository is the latest.
+          found=$(git ls-remote --heads origin "$REPORT_BRANCH")
+          if [ -n "$found" ]; then
+            git fetch --quiet --depth 1 origin "$REPORT_BRANCH"
+            git show FETCH_HEAD:report.db > matrix/report.db
+          fi
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # A newer build waits for the one being published, and replaces any that still wait.
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

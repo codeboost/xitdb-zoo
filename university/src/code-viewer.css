@@ -17,7 +17,7 @@
 }
 .language-bar,
 .sample-bar,
-.example-section h2,
+.example-section :is(h2, h4),
 .execution-track,
 .execution-buttons {
   display: flex;
@@ -101,7 +101,7 @@
 .example-section {
   margin-top: 26px;
 }
-.example-section h2 {
+.example-section :is(h2, h4) {
   margin: 0 0 8px;
   gap: 12px;
   font:
@@ -109,7 +109,7 @@
     sans-serif;
   letter-spacing: -0.035em;
 }
-.example-section h2 span {
+.example-section :is(h2, h4) span {
   color: var(--fire);
   font: 500 13px var(--mono);
   letter-spacing: 0;

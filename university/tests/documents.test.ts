@@ -119,6 +119,26 @@ test('Clojure expressions reproduce each corresponding document operation', () =
   }
 })
 
+test('C++ statements reproduce each corresponding document operation', () => {
+  const recordings = JSON.parse(example('cpp.json'))
+  const every = (last: number) => Array.from({ length: last + 1 }, (_, i) => i)
+  const stops = [[0, 5, 12, 13, 14, 15], every(6), [0, 4, 5, 6, 7], every(25), every(6), every(6)]
+  for (const [i, steps] of stops.entries()) {
+    const lesson = i + 2
+    assert.deepEqual(documentListing(example('cpp'), lesson).checkpoints, steps)
+    const run = recordedRunner(recordings[lesson])
+    assert.equal(recordings[lesson].frames.length, steps.length)
+    for (const [local, step] of steps.entries()) {
+      const { db, ends, output } = run(local)
+      const context = 'C++ lesson ' + lesson + ', step ' + step
+      assert.deepEqual(jsonOf(readDiskTree(db)), values(lesson, step), context)
+      assert.deepEqual(output, runDocument(lesson, step).output, context)
+      assert.equal(ends.at(-1), db.core.length(), context)
+      assert.equal(ends.length, runDocument(lesson, step).ends.length, context)
+    }
+  }
+})
+
 test('nested names, read routes and shared objects follow real disk pointers', () => {
   const { bindings } = documentListing(example('ts'), 3)
   const root = readDiskTree(runDocument(3, 6).db)
@@ -143,8 +163,8 @@ test('nested names, read routes and shared objects follow real disk pointers', (
   assert.notEqual(at('v1.people.0'), at('v2.people.0'))
 })
 
-test('all four listings resolve the teaching steps, labels and highlighted paths', () => {
-  for (const ext of ['ts', 'java', 'zig', 'clj']) {
+test('every listing resolve the teaching steps, labels and highlighted paths', () => {
+  for (const ext of ['ts', 'java', 'zig', 'clj', 'cpp']) {
     const source = example(ext)
     const recordings = ext === 'ts' ? null : JSON.parse(example(ext + '.json'))
     if (recordings)
@@ -152,14 +172,14 @@ test('all four listings resolve the teaching steps, labels and highlighted paths
     for (const [i, lesson] of documents.entries()) {
       const id = i + 2
       const { setup, blocks, checkpoints, bindings } = documentListing(source, id)
-      assert.match(setup, /history|xit-db/)
+      assert.match(setup, /history|xit-db|Store::memory/)
       assert.equal(blocks.length, lesson.sections.length)
       assert.equal(checkpoints.at(-1), lesson.steps.length - 1)
       if (recordings) assert.equal(checkpoints.length, recordings[id].frames.length)
       for (const block of blocks) {
         assert.ok(block.some((line) => line.step))
         for (const line of block)
-          assert.doesNotMatch(line.text, /stop|report\(|capture!|commit\(\)|output\.|\/\/ @|;; @/)
+          assert.doesNotMatch(line.text, /stop|report\(|show\(|capture!|commit\(|output\.|\/\/ @|;; @/)
       }
       const run = recordings
         ? recordedRunner(recordings[id])
@@ -195,14 +215,14 @@ test('JSON uses string keys for the Clojure keyword keys', () => {
 })
 
 test('setup includes the starting document for direct lesson links', () => {
-  for (const ext of ['ts', 'java', 'zig', 'clj']) {
+  for (const ext of ['ts', 'java', 'zig', 'clj', 'cpp']) {
     const source = example(ext)
     for (const id of [3, 4, 6, 7]) {
       const setup = documentListing(source, id).setup
       assert.match(setup, /Alice/)
       assert.match(setup, /Bob/)
-      assert.doesNotMatch(setup, /stop|capture!|commit\(\)|@\d/)
-      if (id === 6) assert.match(setup, /26|update-in/)
+      assert.doesNotMatch(setup, /stop|capture!|commit\(|@\d/)
+      if (id === 6) assert.match(setup, /26|update.in/)
     }
   }
 })
