@@ -1,9 +1,9 @@
 // npm run matrix [-- report.db] [-- --only hash-map]
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { CoreBufferedFile, Database, Hasher } from 'xitdb'
+import { CoreBufferedFile, Database, Hasher, ReadArrayList } from 'xitdb'
 import { check } from './check.ts'
-import { appendReport, outcomes, tally, type Report } from './report.ts'
+import { appendReport, outcomes, readReport, regressions, tally, type Report } from './report.ts'
 import { cache, setup } from './setup.ts'
 
 const args = process.argv.slice(2)
@@ -50,7 +50,15 @@ else {
   const exists = existsSync(file)
   const core = new CoreBufferedFile(file)
   const before = exists ? core.length() : 0
-  appendReport(new Database(core, new Hasher('SHA-1')), report)
+  const db = new Database(core, new Hasher('SHA-1'))
+  const last = before ? new ReadArrayList(db.rootCursor()).getCursor(-1) : null
+  const broken = last ? regressions(readReport(last), report) : []
+  appendReport(db, report)
   console.log(`\nAdded to ${file}, ${core.length() - before} bytes.`)
   core[Symbol.dispose]()
+  // The report has it now, so the run after this one only fails if something else breaks.
+  if (broken.length) {
+    console.error(`\nThese worked in the run before:\n${broken.join('\n')}`)
+    process.exitCode = 1
+  }
 }

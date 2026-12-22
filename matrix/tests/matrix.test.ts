@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { CoreMemory, Database, Hasher, ReadArrayList } from 'xitdb'
 import { cases, replay, script } from '../cases.ts'
-import { appendReport, outcome, outcomes, problems, readReport, tally, type Report } from '../report.ts'
+import { appendReport, outcome, outcomes, problems, readReport, regressions, tally, type Report } from '../report.ts'
 import { counted, difference, i, letters, linked, list, map, parse, print, set, sorted, sortedSet, tagged, text, u } from '../values.ts'
 import { check } from '../check.ts'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -87,6 +87,8 @@ test('a report reads back as written, and each run keeps the ones before it', ()
   assert.ok(sizes[2] - sizes[1] < 1200, 'a run without news is small')
   assert.deepEqual(reports[0].tally, { ok: 3, no: 1 })
   assert.equal(outcome(reports[0], 'nil', 'C++', 'Zig').read, 'na')
+  assert.deepEqual(regressions(reports[0], reports[1]), [])
+  assert.deepEqual(regressions(reports[1], reports[0]), ['Empty: C++ can’t read files from Zig. Wrong.'])
   assert.deepEqual(problems(reports[0], 'nil').map(({ languages, does }) => languages.join() + ' ' + does), ['C++ read', 'C++ write'])
 })
 

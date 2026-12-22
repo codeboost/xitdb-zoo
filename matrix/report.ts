@@ -154,6 +154,28 @@ export const outcomes = (report: Report) =>
     ),
   )
 
+// What worked in the report before this one and doesn’t any more.
+export function regressions(before: Report, now: Report): string[] {
+  const has = (list: { name: string }[], name: string) => list.some((each) => each.name === name)
+  return now.cases
+    .filter(({ id }) => before.cases.some((each) => each.id === id))
+    .flatMap(({ id, title }) =>
+      now.languages.flatMap(({ name: writer }) =>
+        now.languages.flatMap(({ name: reader }) => {
+          if (!has(before.languages, writer) || !has(before.languages, reader)) return []
+          const old = outcome(before, id, writer, reader)
+          const found = outcome(now, id, writer, reader)
+          return (['read', 'change'] as const)
+            .filter((does) => old[does] === 'ok' && found[does] !== 'ok')
+            .map((does) => {
+              const note = (does === 'change' && found.changeNote) || found.readNote || ''
+              return `${title}: ${reader} can’t ${does} files from ${writer}. ${note}`.trim()
+            })
+        }),
+      ),
+    )
+}
+
 export type Problem = { languages: string[]; does: 'write' | 'read' | 'change'; note: string; from: string[] }
 
 // Everything that isn’t possible with one case. The same note about several languages, or about

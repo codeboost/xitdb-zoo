@@ -53,6 +53,18 @@ The second form runs one case and leaves the report alone.
 
 It needs git, Node 22, a JDK (17 or later), a C++17 compiler and Zig 0.17. Set `ZIG` if `zig` isn’t on the path. It keeps everything it downloads and builds in `matrix/.cache`. Each run tests the newest commit of xitdb for Zig and C++, the newest release of xitdb for Java and of xitdb-clj, and the TypeScript version that this site uses.
 
+The command fails if a check that passed in the run before doesn’t pass any more. The new result is in the report by then, so each break fails one run.
+
+### On GitHub
+
+`.github/workflows/matrix.yml` runs the matrix every night, and when something that affects it is pushed. Runs on the main branch save the report to the branch `compatibility-report`, which holds only that file. Each save replaces the branch’s single commit, because the file has its own history. The other runs compare with that report and leave it alone. Every run also has its report as an artifact.
+
+To put the latest report into a build, fetch it first.
+
+```bash
+git fetch origin compatibility-report && git show FETCH_HEAD:report.db > matrix/report.db
+```
+
 ### On a server
 
 Pass the path of the report that the site serves. The page loads the report in the browser, so it doesn’t need a new build. The first run into a new file starts a new history, so copy `matrix/report.db` there first to keep the old one.
