@@ -77,6 +77,22 @@ try {
           },
         ),
       )
+    const cpp = base + '.cpp'
+    if (selected('cpp')) {
+      const object = join(temp, 'xitdb.o')
+      // The C++ headers sit on top of one object file, compiled from the Zig sources.
+      if (name === 'fruits')
+        execFileSync('zig', [
+          ...['build-obj', '-O', 'ReleaseSafe', '-fPIC', '-fcompiler-rt', '-lc'],
+          ...['--dep', 'xitdb', '-Mroot=../../xitdb-cpp/src/capi.zig'],
+          ...['-Mxitdb=../../xitdb/src/lib.zig', '-femit-bin=' + object],
+          ...['--cache-dir', join(temp, 'local'), '--global-cache-dir', join(temp, 'global')],
+        ])
+      const program = join(temp, name)
+      const flags = ['-std=c++17', '-I../../xitdb-cpp/include', cpp, object, '-o', program]
+      execFileSync(process.env.CXX ?? 'c++', flags)
+      record(cpp, execFileSync(program, { encoding: 'utf8' }))
+    }
     const java = base + '.java'
     if (selected('java'))
       record(java, execFileSync('java', ['-cp', cp, java], { encoding: 'utf8' }))

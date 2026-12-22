@@ -13,7 +13,7 @@ export type Program = {
   language: string
   engine: string
   setup: string
-  prose?: string[]
+  prose?: (string | undefined)[]
   bindings?: Binding[]
   checkpoints: number[]
   blocks: CodeLine[][]
@@ -60,6 +60,8 @@ export function listing(source: string) {
       if (tag[3]) {
         const name =
           text.match(/^\s*(?:const|var|let|final \w+)\s+(\w+)\s*=/)?.[1] ??
+          // In C++ the type sits between, and a constructor call can take the place of =.
+          text.match(/^\s*(?:const )?[A-Z]\w* (\w+)(?: =|\()/)?.[1] ??
           text.match(/^\s*\(def\s+([\w-]+)\s/)?.[1]
         if (!name) throw new Error('Expected a declaration at step ' + step)
         const target = tag[3]

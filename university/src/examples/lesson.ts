@@ -3,6 +3,8 @@ import { runTypeScript } from './fruits.ts'
 import typescript from './fruits.ts?raw'
 import clojure from './fruits.clj?raw'
 import clojureRecording from './fruits.clj.json'
+import cpp from './fruits.cpp?raw'
+import cppRecording from './fruits.cpp.json'
 import java from './fruits.java?raw'
 import javaRecording from './fruits.java.json'
 import zig from './fruits.zig?raw'
@@ -15,9 +17,11 @@ import tsSource from './documents.ts?raw'
 import zigSource from './documents.zig?raw'
 import javaSource from './documents.java?raw'
 import cljSource from './documents.clj?raw'
+import cppSource from './documents.cpp?raw'
 import zigDocs from './documents.zig.json'
 import javaDocs from './documents.java.json'
 import cljDocs from './documents.clj.json'
+import cppDocs from './documents.cpp.json'
 
 export const fruitsLesson: CodeLesson = {
   title: 'One list, two versions',
@@ -51,6 +55,17 @@ export const fruitsLesson: CodeLesson = {
         'The database works like an atom. Use reset! to store a vector of three fruits in one transaction. The first entry in the history now holds that vector.',
         'Use swap! to apply conj to the latest vector. Adding eggs and rice creates a second version. What happens to the first one?',
         'Read the first version with deref-at and the latest with @db. Count the items in each. Did the first vector change?',
+      ],
+    },
+    {
+      language: 'C++',
+      engine: 'C++ · Recorded',
+      ...listing(cpp),
+      run: recordedRunner(cppRecording),
+      prose: [
+        'A Store holds one value and remembers every value it has held. Use reset to store a vector of three fruits in one transaction.',
+        'swap applies a function to the latest value. Here into adds eggs and rice, which creates a second version. What happens to the first one?',
+        'Read the first version with deref_at and the latest with deref. Count the items in each. Did the first vector change?',
       ],
     },
   ],
@@ -95,13 +110,13 @@ export const fruitsLesson: CodeLesson = {
 
 export const lessons: CodeLesson[] = [
   fruitsLesson,
-  ...documents.map(({ clojure, ...lesson }, i) => {
+  ...documents.map(({ prose, ...lesson }, i) => {
     const id = (i + 2) as 2 | 3 | 4 | 5 | 6 | 7
     const program = (language: string, source: string, run: Program['run']): Program => ({
       language,
       engine: language + (language === 'TypeScript' ? ' · Live' : ' · Recorded'),
       ...documentListing(source, id),
-      prose: language === 'Clojure' ? clojure : undefined,
+      prose: prose?.[language],
       run,
     })
     return {
@@ -111,6 +126,7 @@ export const lessons: CodeLesson[] = [
         program('TypeScript', tsSource, (step) => runDocument(id, step)),
         program('Java', javaSource, recordedRunner(javaDocs[id])),
         program('Clojure', cljSource, recordedRunner(cljDocs[id])),
+        program('C++', cppSource, recordedRunner(cppDocs[id])),
       ],
     }
   }),
