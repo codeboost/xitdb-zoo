@@ -59,7 +59,7 @@ export const languages: Language[] = [
     facts: 'swap!, reset! and deref, on plain Clojure data. Alpha software, built on xitdb for Java. Pass {:mode :compat} when you create a file that other languages will read.',
     install: {
       label: 'Add it to deps.edn',
-      code: 'io.github.codeboost/xitdb-clj {:mvn/version "0.7.3"}',
+      code: 'io.github.codeboost/xitdb-clj {:mvn/version "0.8.0"}',
     },
     repo: 'https://github.com/codeboost/xitdb-clj',
     open: 'open.clj',
