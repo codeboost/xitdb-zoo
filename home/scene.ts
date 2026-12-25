@@ -140,11 +140,12 @@ export class Scene {
   private lit = new Set<string>()
   private ghost: { point: Point; color: string } | null = null
   private marked: string | null = null
-  private portrait: boolean
+  private portrait: number
   private still = matchMedia('(prefers-reduced-motion: reduce)')
 
-  // A portrait is framed around its animal. Otherwise the whole field is in view.
-  constructor(canvas: HTMLCanvasElement, portrait = false) {
+  // A portrait is framed around its animal and drawn at this scale. Otherwise, at 0, the
+  // whole field is in view.
+  constructor(canvas: HTMLCanvasElement, portrait = 0) {
     this.canvas = canvas
     this.portrait = portrait
   }
@@ -169,7 +170,7 @@ export class Scene {
       const right = Math.max(...xs) + half
       const bottom = Math.max(...ys) + tall + quarter + 22
       // Portraits share one scale, so a small animal looks small next to a big one.
-      this.zoom = Math.min(width / 380, height / 330)
+      this.zoom = Math.min(width / 380, height / 330) * this.portrait
       this.origin = {
         x: width / 2 - ((left + right) / 2) * this.zoom,
         y: height - bottom * this.zoom,

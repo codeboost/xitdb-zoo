@@ -11,6 +11,8 @@ export type Language = {
   repo: string
   // The program in home/open that reads this page's database.
   open: string
+  // The program in home/zoo that the examples come from.
+  zoo: string
 }
 
 export const languages: Language[] = [
@@ -25,6 +27,7 @@ export const languages: Language[] = [
     },
     repo: 'https://github.com/xit-vcs/xitdb',
     open: 'open.zig',
+    zoo: 'zoo.zig',
   },
   {
     name: 'TypeScript',
@@ -34,6 +37,7 @@ export const languages: Language[] = [
     install: { label: 'Install from npm', code: 'npm install xitdb' },
     repo: 'https://github.com/xit-vcs/xitdb-ts',
     open: 'open.ts',
+    zoo: 'zoo.ts',
   },
   {
     name: 'Java',
@@ -46,6 +50,7 @@ export const languages: Language[] = [
     },
     repo: 'https://github.com/xit-vcs/xitdb-java',
     open: 'Open.java',
+    zoo: 'Zoo.java',
   },
   {
     name: 'Clojure',
@@ -58,6 +63,7 @@ export const languages: Language[] = [
     },
     repo: 'https://github.com/codeboost/xitdb-clj',
     open: 'open.clj',
+    zoo: 'zoo.clj',
   },
   {
     name: 'C++',
@@ -70,10 +76,11 @@ export const languages: Language[] = [
     },
     repo: 'https://github.com/codeboost/xitdb-cpp',
     open: 'open.cpp',
+    zoo: 'zoo.cpp',
   },
 ]
 
-// Reasons to choose something else, said plainly.
+// Reasons to choose something else, for the page for agents.
 export const limits = [
   {
     title: 'You want to write queries',

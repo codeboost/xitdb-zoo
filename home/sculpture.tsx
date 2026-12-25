@@ -19,7 +19,8 @@ export function Sculpture({
 }: {
   blocks: Blocks
   motion?: Motion
-  portrait?: boolean
+  // True, or how much larger than the other portraits to draw it.
+  portrait?: boolean | number
   tool?: Tool
   color?: string
   lit?: Iterable<string>
@@ -35,7 +36,7 @@ export function Sculpture({
 
   useEffect(() => {
     const element = canvas.current!
-    const drawn = new Scene(element, portrait)
+    const drawn = new Scene(element, Number(portrait))
     scene.current = drawn
     const resize = new ResizeObserver(() => drawn.resize(element.clientWidth, element.clientHeight))
     resize.observe(element)
@@ -63,6 +64,7 @@ export function Sculpture({
   function leave() {
     pulling.current = false
     scene.current!.preview(null)
+    scene.current!.mark(null)
     onPoint?.(null)
   }
   return (
@@ -77,10 +79,8 @@ export function Sculpture({
         onPoint?.(hit?.key ?? null)
         canvas.current!.classList.toggle('over', tool === 'add' ? !!place : !!hit)
         if (tool === 'add') scene.current!.preview(place, color)
-        else if (tool === 'remove') {
-          scene.current!.mark(hit?.key ?? null)
-          if (pulling.current && hit) onRemove?.(hit.key)
-        }
+        else scene.current!.mark(hit?.key ?? null)
+        if (tool === 'remove' && pulling.current && hit) onRemove?.(hit.key)
       }}
       onPointerDown={(event) => {
         const { hit } = point(event)

@@ -1,9 +1,10 @@
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Changes } from './draft.ts'
 import type { LiveFile, Moment } from './live-file.ts'
 
 // Everything the database holds, in the typed notation of University: a list with one map
-// per version. The version on screen is written out and the others are folded to a line.
+// per version. The version on screen is written out, until a click on its first line folds
+// it. The others are always folded to a line.
 export function Value({
   file,
   at,
@@ -18,11 +19,29 @@ export function Value({
   onPoint: (key: string | null) => void
 }) {
   const box = useRef<HTMLDivElement>(null)
+  const [folded, setFolded] = useState(false)
+  // Another version on screen starts out open, however the reader got there.
+  const [shown, setShown] = useState(at)
+  if (shown !== at) {
+    setShown(at)
+    setFolded(false)
+  }
+  // Where a clicked line was on screen, so that it can stay there while others open or close.
+  const clicked = useRef<number | null>(null)
   // Scrolls the box only. scrollIntoView would move the page along with it.
-  useEffect(() => {
-    const open = box.current!.querySelector<HTMLElement>('.open')!
-    box.current!.scrollTop = open.offsetTop - 60
-  }, [at])
+  useLayoutEffect(() => {
+    const line = box.current!.querySelector<HTMLElement>('[aria-current] button')!
+    box.current!.scrollTop +=
+      line.getBoundingClientRect().top -
+      (clicked.current ?? box.current!.getBoundingClientRect().top + 60)
+    clicked.current = null
+  }, [at, folded])
+  function toggle(version: number, line: HTMLElement) {
+    clicked.current = line.getBoundingClientRect().top
+    onPoint(null)
+    if (version === at) setFolded(!folded)
+    else seek(version)
+  }
   useEffect(() => {
     const key = [...changes.keys()].pop()
     const row = key && box.current!.querySelector<HTMLElement>(`[data-key="${key}"].unsaved`)
@@ -38,19 +57,22 @@ export function Value({
         <span className="type">ArrayList</span>[
       </div>
       <ol>
-        {file.versions.map((_, i) =>
-          i === at ? (
-            <li key={i} className="open" aria-current="true">
-              <Open moment={file.at(i)} changes={changes} onPoint={onPoint} />
-            </li>
-          ) : (
-            <li key={i}>
-              <button onClick={() => seek(i)} aria-label={'Open version ' + (i + 1)}>
-                <Folded moment={file.at(i)} />
+        {file.versions.map((_, i) => {
+          const open = i === at && !folded
+          return (
+            <li key={i} aria-current={i === at || undefined}>
+              <button
+                aria-expanded={open}
+                aria-label={'Version ' + (i + 1)}
+                onClick={(event) => toggle(i, event.currentTarget)}
+              >
+                <span className="count">{i + 1}</span>
+                {open ? <Start /> : <Folded moment={file.at(i)} />}
               </button>
+              {open && <Open moment={file.at(i)} changes={changes} onPoint={onPoint} />}
             </li>
-          ),
-        )}
+          )
+        })}
       </ol>
       <div>]</div>
     </div>
@@ -59,6 +81,13 @@ export function Value({
 
 const Text = ({ children }: { children: string }) => (
   <span className="string">{JSON.stringify(children)}</span>
+)
+
+const Start = () => (
+  <>
+    <span className="type">Map</span>
+    {'{'}
+  </>
 )
 
 const Folded = memo(({ moment }: { moment: Moment }) => (
@@ -84,11 +113,7 @@ const Open = memo(
     changes: Changes
     onPoint: (key: string | null) => void
   }) => (
-    <>
-      <div>
-        <span className="type">Map</span>
-        {'{'}
-      </div>
+    <div className="written">
       <div className="in">
         {'"change": '}
         <Text>{moment.change}</Text>,
@@ -125,7 +150,7 @@ const Open = memo(
       </div>
       <div className="in">{'}'}</div>
       <div>{'},'}</div>
-    </>
+    </div>
   ),
 )
 

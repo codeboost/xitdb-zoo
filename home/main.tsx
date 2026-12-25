@@ -9,16 +9,19 @@ import {
 } from 'react'
 import { createRoot } from 'react-dom/client'
 import { GraduationCap } from 'lucide-react'
+import { AgentSection } from './agent-section.tsx'
 import { animals } from './animals.ts'
-import { languages, limits } from './content.ts'
 import { FileMap } from './file-map.tsx'
 import { Footer } from './footer.tsx'
 import { Header } from './header.tsx'
 import { Hero } from './hero.tsx'
 import { Languages } from './languages.tsx'
 import { LiveFile } from './live-file.ts'
-import { Plug } from './plug.tsx'
+import { Playground } from './playground.tsx'
+import { Shape } from './shape.tsx'
 import { site } from './site.ts'
+import { Structures } from './structures.tsx'
+import { Transactions } from './transactions.tsx'
 
 // The examples come with recorded databases, so they load when the reader gets close.
 const Readme = lazy(() => import('./readme.tsx'))
@@ -73,18 +76,22 @@ function App() {
       <Header />
       <main className="shell home">
         <Hero file={file} at={at} seek={seek} motion={opening ? 'drop' : undefined} />
+        <Shape language={language} setLanguage={setLanguage} />
+        <Structures />
+        <Transactions language={language} setLanguage={setLanguage} />
+        <Near className="near-playground">
+          <Playground file={file} at={at} seek={seek} />
+        </Near>
         <Near className="near-map">
           <FileMap file={file} at={at} seek={seek} />
         </Near>
-        <Near className="near-plug">
-          <Plug />
-        </Near>
+        <AgentSection />
         <section className="code-section" id="code">
           <div className="section-words">
-            <h2>It’s just data structures</h2>
+            <h2>Run it line by line</h2>
             <p>
-              No tables, no schema, no mapping layer. You write maps, lists and sets, nested as deep as
-              you like, and read them back the same way. Run these examples line by line.
+              Here are the same ideas in small, real programs. Step through one and watch what each line
+              adds to the file.
             </p>
           </div>
           <Near className="near-code">
@@ -94,17 +101,6 @@ function App() {
           </Near>
         </section>
         <Languages file={file} language={language} setLanguage={setLanguage} />
-        <section className="limits">
-          <h2>When to choose something else</h2>
-          <dl>
-            {limits.map(({ title, text }) => (
-              <div key={title}>
-                <dt>{title}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
         <section className="onward">
           <h2>See how it works inside</h2>
           <p>

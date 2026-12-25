@@ -1,7 +1,11 @@
-// The part of a program between its "show" and "end" comments, without the indentation.
-export function openListing(source: string) {
+// The part of a program between a "show" and an "end" comment, without the indentation.
+// A program that shows more than one part names each of them, as in "show read".
+export function openListing(source: string, part = '') {
   const [, indent, body] = source.match(
-    /^([ \t]*)(?:\/\/|;;) show\r?\n([\s\S]*?)^\1(?:\/\/|;;) end/m,
+    new RegExp(
+      `^([ \\t]*)(?:\\/\\/|;;) show${part && ' ' + part}\\r?\\n([\\s\\S]*?)^\\1(?:\\/\\/|;;) end`,
+      'm',
+    ),
   )!
   return body
     .trimEnd()

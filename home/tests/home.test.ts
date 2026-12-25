@@ -1,15 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { agentsMarkdown } from '../agents-markdown.ts'
 import { animalNames, animals, ceiling, field, pointOf, rubble, type Blocks } from '../animals.ts'
 import { languages } from '../content.ts'
 import { apply, change, type Changes } from '../draft.ts'
 import { LiveFile } from '../live-file.ts'
 import { openListing } from '../open-listing.ts'
-import { recordSwap } from '../power-cut.ts'
 
-const source = (name: string) => readFileSync(new URL('../open/' + name, import.meta.url), 'utf8')
+const source = (name: string) => readFileSync(new URL('../' + name, import.meta.url), 'utf8')
 const colors = (blocks: Blocks) => [...blocks.values()].sort()
 const wrote = (file: LiveFile, i: number) => file.versions[i].end - file.versions[i].start
 
@@ -103,32 +104,34 @@ test('an animal can lose its last block', () => {
   assert.equal(file.at(6).blocks.size, 0)
 })
 
-test('a power cut after any write leaves the old animal or the new one, whole', () => {
-  const swap = recordSwap('gecko', 'tortoise')
-  const all = swap.writes.length
-  const old = new Map([...animals.gecko()].sort())
-  for (let cut = 0; cut < all; cut++) {
-    const { moment } = swap.reopen(cut)
-    assert.equal(moment.animal, 'gecko', 'cut ' + cut)
-    assert.deepEqual(new Map([...moment.blocks].sort()), old, 'cut ' + cut)
-  }
-  const { moment } = swap.reopen(all)
-  assert.equal(moment.animal, 'tortoise')
-  assert.deepEqual(new Map([...moment.blocks].sort()), new Map([...animals.tortoise()].sort()))
-  // The page says so in words.
-  const last = swap.writes[all - 1]
-  assert.equal(last.bytes.length, 8)
-  assert.ok(last.at < 100)
-  assert.ok(swap.writes.slice(0, -1).every(({ at }) => at >= swap.before || at > last.at))
-})
-
 test('every language has a program that opens the page’s file', () => {
   for (const { name, open } of languages) {
-    const code = openListing(source(open))
+    const code = openListing(source('open/' + open))
     assert.match(code, /zoo\.db/, name)
     assert.doesNotMatch(code, /(\/\/|;;) (show|end)$/m, name)
     assert.match(code, /^\S/, name)
   }
+})
+
+test('every language shows how to read the zoo and how to change it', () => {
+  for (const { name, zoo } of languages) {
+    const program = source('zoo/' + zoo)
+    const read = openListing(program, 'read')
+    const change = openListing(program, 'change')
+    assert.match(read, /animals[^]*gecko[^]*eats/, name)
+    assert.match(change, /animals[^]*rhino[^]*Otis[^]*names/, name)
+    for (const code of [read, change]) {
+      assert.match(code, /^\S/, name)
+      assert.doesNotMatch(code, /(\/\/|;;) (show|end)/, name)
+    }
+  }
+})
+
+test('the zoo example does what the page says', () => {
+  const program = fileURLToPath(new URL('../zoo/zoo.ts', import.meta.url))
+  const flags = ['--experimental-strip-types', '--no-warnings']
+  const printed = execFileSync(process.execPath, [...flags, program], { encoding: 'utf8' })
+  assert.equal(printed, 'crickets\nmango\nGus gecko\nOtis rhino\nRio macaw\n')
 })
 
 test('the agent page covers every language and holds clean code', () => {
